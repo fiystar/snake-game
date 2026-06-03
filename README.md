@@ -8,7 +8,7 @@
 - 🌈 蛇身渐变色 + 发光食物效果
 - 👀 蛇头带眼睛动画
 - 📈 自动升关——分数越高速度越快
-- 💾 本局最高分记录
+- 💾 最高分自动保存（localStorage）
 - ⌨️ 键盘（方向键 / WASD）操控
 - 📱 触摸滑动支持（移动端可玩）
 - ⏸ 空格键 / 暂停按钮
@@ -19,7 +19,7 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/YOUR_USERNAME/snake-game.git
+git clone https://github.com/fiystar/snake-game.git
 cd snake-game
 
 # 直接打开（macOS）
@@ -46,6 +46,7 @@ snake-game/
 ├── index.html   # 页面结构
 ├── style.css    # 样式
 ├── snake.js     # 游戏逻辑
+├── LICENSE      # MIT 许可证
 └── README.md    # 说明文档
 ```
 

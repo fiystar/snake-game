@@ -25,6 +25,26 @@
   const SPEED_STEP = 10;      // 每关加速 10ms
   const POINTS_PER_FOOD = 10;
   const LEVEL_UP_SCORE = 50;  // 每 50 分升一关
+  const BEST_KEY = 'snake_best_score';
+
+  // ── Polyfill: roundRect (兼容旧浏览器) ──────────────────
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+      this.beginPath();
+      this.moveTo(x + r.tl, y);
+      this.lineTo(x + w - r.tr, y);
+      this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+      this.lineTo(x + w, y + h - r.br);
+      this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+      this.lineTo(x + r.bl, y + h);
+      this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+      this.lineTo(x, y + r.tl);
+      this.quadraticCurveTo(x, y, x + r.tl, y);
+      this.closePath();
+      return this;
+    };
+  }
 
   // ── DOM ────────────────────────────────────────────────
   const canvas    = document.getElementById('gameCanvas');
@@ -37,6 +57,17 @@
 
   // ── 游戏状态 ───────────────────────────────────────────
   let snake, dir, nextDir, food, score, level, best, gameLoop, paused, running;
+
+  // ── 持久化 ─────────────────────────────────────────────
+  function saveBest() {
+    try { localStorage.setItem(BEST_KEY, best); } catch (_) {}
+  }
+  function loadBest() {
+    try {
+      const v = parseInt(localStorage.getItem(BEST_KEY), 10);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_) { return 0; }
+  }
 
   // ── 初始化 ─────────────────────────────────────────────
   function init() {
@@ -86,7 +117,10 @@
     if (head.x === food.x && head.y === food.y) {
       score += POINTS_PER_FOOD;
       level  = Math.floor(score / LEVEL_UP_SCORE) + 1;
-      best   = Math.max(best || 0, score);
+      if (score > best) {
+        best = score;
+        saveBest();
+      }
       placeFood();
       updateUI();
       restartLoop(); // 刷新速度
@@ -215,6 +249,7 @@
     ctx.fillStyle = '#94a3b8';
     ctx.fillText('点击【开始游戏】重新开始', CANVAS_SIZE / 2, CANVAS_SIZE / 2 + 75);
 
+    saveBest();
     bestEl.textContent = best;
     startBtn.textContent = '重新开始';
     startBtn.disabled = false;
@@ -256,7 +291,7 @@
 
   // ── 按钮 ───────────────────────────────────────────────
   startBtn.addEventListener('click', () => {
-    best = parseInt(bestEl.textContent) || 0;
+    best = loadBest();
     init();
     draw();
     running = true;
@@ -305,7 +340,10 @@
 
   // ── 初始画面 ───────────────────────────────────────────
   (() => {
-    best = 0;
+    best = loadBest();
+    bestEl.textContent = best;
+    scoreEl.textContent = 0;
+    levelEl.textContent = 1;
     ctx.fillStyle = COLOR.bg;
     ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
     ctx.textAlign  = 'center';
